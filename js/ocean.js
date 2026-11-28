@@ -32,6 +32,7 @@
     }));
     bubbles = Array.from({ length: m ? 12 : 26 }, () => newBubble(true));
     schools = Array.from({ length: m ? 2 : 4 }, (_, i) => newSchool(i));
+    for (let k = 0; k < (m ? 1 : 2); k++) schools.push(newSchool(0, false, true));
     jellies = Array.from({ length: m ? 3 : 6 }, (_, i) => newJelly(i, true));
   }
 
@@ -39,16 +40,29 @@
     return { x: rand(0, W), y: anyY ? rand(0, H) : H + rand(10, 80), r: rand(1.5, 4.5), vy: rand(0.35, 0.9), ph: rand(0, 6.28), amp: rand(0.2, 0.7) };
   }
 
-  function newSchool(i, fast) {
+  /* Realistic palettes: dark countershaded back, silver belly */
+  const PALETTES = [
+    { back: [20, 52, 96], mid: [70, 110, 150], belly: [212, 228, 240], fin: [40, 80, 125] },   // sardine / herring
+    { back: [14, 40, 84], mid: [55, 95, 140], belly: [190, 210, 230], fin: [30, 65, 110] },    // anchovy / scad
+    { back: [26, 60, 104], mid: [92, 130, 168], belly: [225, 236, 246], fin: [60, 100, 140] }  // silverside
+  ];
+  const SOLO = { back: [12, 34, 70], mid: [48, 84, 128], belly: [175, 198, 220], fin: [196, 168, 70] }; // yellowfin-like
+  const WATER = [6, 30, 72];
+
+  function newSchool(i, fast, solo) {
     const dir = Math.random() > 0.5 ? 1 : -1;
-    const n = isMobile() ? 9 : 14;
-    const size = fast ? rand(0.8, 1.1) : rand(0.6, 1.0);
-    return {
-      dir, x: dir > 0 ? -rand(100, 600) : W + rand(100, 600),
-      baseY: rand(H * 0.15, H * 0.85), speed: fast ? rand(3.2, 4.2) : rand(0.5, 1.0), fast: !!fast,
-      ph: rand(0, 6.28), size, life: 1,
-      fish: Array.from({ length: n }, () => ({ ox: rand(-90, 90), oy: rand(-36, 36), ph: rand(0, 6.28), s: rand(0.75, 1.25) }))
-    };
+    const z = fast ? rand(0.8, 1) : solo ? rand(0.6, 0.95) : rand(0.4, 1); // nearness (1 = close)
+    const n = solo ? 1 : (isMobile() ? 10 : 18);
+    const len = (solo ? rand(46, 70) : fast ? rand(18, 24) : rand(13, 21)) * (0.55 + z * 0.45);
+    const speed = (solo ? rand(0.45, 0.75) : fast ? rand(3, 4) : rand(0.7, 1.25)) * (0.6 + z * 0.4);
+    const cx = dir > 0 ? -rand(120, 520) : W + rand(120, 520);
+    const cy = rand(H * 0.15, H * 0.85);
+    const spreadX = rand(80, 130), spreadY = rand(28, 48);
+    const fish = Array.from({ length: n }, () => {
+      const ox = solo ? 0 : rand(-spreadX, spreadX), oy = solo ? 0 : rand(-spreadY, spreadY);
+      return { ox, oy, x: cx + ox, y: cy + oy, vx: dir * speed, vy: 0, ph: rand(0, 6.28), s: rand(0.85, 1.15), j: rand(0, 6.28) };
+    });
+    return { dir, cx, cy, z, len, speed, fast: !!fast, solo: !!solo, ph: rand(0, 6.28), pal: solo ? SOLO : PALETTES[(Math.random() * PALETTES.length) | 0], fish };
   }
 
   function newJelly(i, anyY) {
@@ -107,20 +121,77 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawFish(x, y, s, dir, wig, color) {
+  const tint = (c, k) => c.map((v, i) => Math.round(v + (WATER[i] - v) * k));
+  const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+  // One fish: undulating spine, countershaded body, fins, forked tail, gill and eye.
+  function drawFish(x, y, L, ang, ph, pal, alpha, haze, amp, flash) {
     ctx.save();
-    ctx.translate(x, y); ctx.scale(dir * s, s);
-    ctx.fillStyle = color;
-    ctx.beginPath(); // body
-    ctx.moveTo(10, 0);
-    ctx.quadraticCurveTo(3, -4.2, -6, -1.2);
-    ctx.lineTo(-6, 1.2);
-    ctx.quadraticCurveTo(3, 4.2, 10, 0);
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    if (Math.cos(ang) < 0) ctx.scale(1, -1); // keep the back up when swimming left
+    ctx.globalAlpha = alpha;
+
+    const back = tint(pal.back, haze), mid = tint(pal.mid, haze), belly = tint(pal.belly, haze), fin = tint(pal.fin, haze);
+    const N = 8, W0 = L * 0.15, nose = L * 0.5, bodyLen = L * 0.8;
+    const top = [], bot = [], spine = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const sx = nose - t * bodyLen;
+      const sy = Math.sin(ph - t * 2.8) * amp * L * t * t;
+      let w = t < 0.32 ? Math.sin((t / 0.32) * Math.PI / 2) : 1 - ((t - 0.32) / 0.68) * 0.8;
+      w = W0 * Math.max(0.14, w);
+      spine.push([sx, sy]); top.push([sx, sy - w * 1.05]); bot.push([sx, sy + w * 0.95]);
+    }
+    const tx = spine[N][0], ty = spine[N][1];
+
+    // forked tail, beating
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(Math.sin(ph - 3.2) * amp * 5);
+    ctx.fillStyle = rgb(fin, 0.95);
+    ctx.beginPath();
+    ctx.moveTo(L * 0.02, 0);
+    ctx.quadraticCurveTo(-L * 0.08, -L * 0.05, -L * 0.2, -L * 0.17);
+    ctx.quadraticCurveTo(-L * 0.12, -L * 0.03, -L * 0.13, 0);
+    ctx.quadraticCurveTo(-L * 0.12, L * 0.03, -L * 0.2, L * 0.17);
+    ctx.quadraticCurveTo(-L * 0.08, L * 0.05, L * 0.02, 0);
     ctx.fill();
-    ctx.save(); // tail
-    ctx.translate(-6, 0); ctx.rotate(wig);
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-5, -3.6); ctx.lineTo(-4, 0); ctx.lineTo(-5, 3.6); ctx.closePath(); ctx.fill();
     ctx.restore();
+
+    // dorsal + pelvic fins
+    ctx.fillStyle = rgb(fin, 0.85);
+    const d0 = top[3], d1 = top[5];
+    ctx.beginPath(); ctx.moveTo(d0[0], d0[1] + 0.5); ctx.quadraticCurveTo(d0[0] - L * 0.04, d0[1] - W0 * 0.9, d1[0] - L * 0.02, d1[1] - W0 * 0.45); ctx.lineTo(d1[0], d1[1] + 0.5); ctx.fill();
+    const p0 = bot[4], p1 = bot[5];
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1] - 0.5); ctx.lineTo(p1[0] - L * 0.03, p1[1] + W0 * 0.45); ctx.lineTo(p1[0], p1[1] - 0.5); ctx.fill();
+
+    // body
+    const g = ctx.createLinearGradient(0, -W0, 0, W0);
+    g.addColorStop(0, rgb(back, 1)); g.addColorStop(0.42, rgb(mid, 1)); g.addColorStop(0.62, rgb(belly, 1)); g.addColorStop(1, rgb(belly, 0.9));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(nose + L * 0.03, spine[0][1]);
+    for (let i = 0; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]);
+    for (let i = N; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
+    ctx.closePath();
+    ctx.fill();
+
+    // silver flash as the fish turns
+    if (flash > 0.02) { ctx.fillStyle = `rgba(235,248,255,${flash * 0.55})`; ctx.fill(); }
+
+    if (L > 11) {
+      ctx.strokeStyle = `rgba(235,248,255,${0.18 + flash * 0.3})`; ctx.lineWidth = Math.max(0.5, L * 0.012);
+      ctx.beginPath(); ctx.moveTo(spine[1][0], spine[1][1] - W0 * 0.15);
+      for (let i = 2; i < N; i++) ctx.lineTo(spine[i][0], spine[i][1] - W0 * 0.1);
+      ctx.stroke();
+      ctx.strokeStyle = rgb(back, 0.5); ctx.lineWidth = Math.max(0.5, L * 0.015);
+      ctx.beginPath(); ctx.arc(nose - L * 0.2, spine[1][1], W0 * 0.75, -1, 1); ctx.stroke();
+      ctx.fillStyle = "rgba(8,14,24,.95)";
+      ctx.beginPath(); ctx.arc(nose - L * 0.1, spine[0][1] - W0 * 0.2, Math.max(0.8, L * 0.035), 0, 6.283); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.beginPath(); ctx.arc(nose - L * 0.095, spine[0][1] - W0 * 0.26, Math.max(0.3, L * 0.012), 0, 6.283); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -128,23 +199,36 @@
     const shallow = 1 - smooth(0.55, 0.95, depth);
     for (let i = schools.length - 1; i >= 0; i--) {
       const sc = schools[i];
-      sc.x += sc.speed * sc.dir;
-      const y0 = sc.baseY + Math.sin(t * 0.0005 + sc.ph) * 40;
-      const off = sc.dir > 0 ? sc.x > W + 250 : sc.x < -250;
+      sc.ph += 0.0035;
+      const heading = Math.sin(sc.ph) * 0.22;
+      const svx = Math.cos(heading) * sc.speed * sc.dir, svy = Math.sin(heading) * sc.speed * 0.5;
+      sc.cx += svx; sc.cy += svy;
+      if (sc.cy < H * 0.1) sc.cy += 0.6; else if (sc.cy > H * 0.9) sc.cy -= 0.6;
+
+      const off = sc.dir > 0 ? sc.cx > W + 320 : sc.cx < -320;
       if (off) {
         if (sc.fast) { schools.splice(i, 1); continue; }
-        Object.assign(sc, newSchool(i));
+        schools[i] = newSchool(0, false, sc.solo);
         continue;
       }
-      const alpha = sc.fast ? 0.75 : 0.18 + shallow * 0.32;
-      const color = `rgba(170, 230, 255, ${alpha})`;
+
+      const vis = sc.fast ? 0.95 : (0.35 + shallow * 0.65);
+      const alpha = (0.35 + sc.z * 0.6) * vis;
+      const haze = (1 - sc.z) * 0.6 + depth * 0.2;
       for (const f of sc.fish) {
-        const fx = sc.x + f.ox + Math.sin(t * 0.0012 + f.ph) * 8;
-        const fy = y0 + f.oy + Math.cos(t * 0.0015 + f.ph) * 6;
-        const wig = Math.sin(t * (sc.fast ? 0.03 : 0.012) + f.ph) * 0.45;
-        drawFish(fx, fy, sc.size * f.s * 1.25, sc.dir, wig, color);
+        const tx = sc.cx + f.ox + Math.sin(t * 0.0008 + f.j) * 12;
+        const ty = sc.cy + f.oy + Math.cos(t * 0.001 + f.j) * 9;
+        f.vx += (tx - f.x) * 0.0025 + (svx - f.vx) * 0.04;
+        f.vy += (ty - f.y) * 0.0025 + (svy - f.vy) * 0.04;
+        f.x += f.vx; f.y += f.vy;
+        const sp = Math.hypot(f.vx, f.vy);
+        f.ph += 0.08 + sp * (sc.solo ? 0.05 : 0.09);
+        const ang = Math.atan2(f.vy, f.vx);
+        const flash = sc.solo ? 0 : Math.pow(Math.max(0, Math.sin(t * 0.0015 + f.j * 3 + f.x * 0.004)), 12);
+        drawFish(f.x, f.y, sc.len * f.s, ang, f.ph, sc.pal, alpha, haze, sc.solo ? 0.045 : 0.06, flash);
       }
     }
+    ctx.globalAlpha = 1;
   }
 
   function drawJelly(j, t, vis) {
@@ -153,9 +237,10 @@
     const x = j.x + Math.sin(t * 0.0006 + j.ph) * 14, y = j.y;
     const c = `hsla(${j.hue}, 100%, 72%,`;
 
+    ctx.globalCompositeOperation = "lighter";
     // halo
     const halo = ctx.createRadialGradient(x, y, 0, x, y, j.s * 2.6);
-    halo.addColorStop(0, c + (0.28 * vis) + ")"); halo.addColorStop(1, c + "0)");
+    halo.addColorStop(0, c + (0.38 * vis) + ")"); halo.addColorStop(1, c + "0)");
     ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, j.s * 2.6, 0, 6.283); ctx.fill();
 
     // tentacles
@@ -198,6 +283,7 @@
     ctx.fill();
     ctx.strokeStyle = `rgba(230, 250, 255, ${0.5 * vis})`; ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
   }
 
   function drawJellies(t) {

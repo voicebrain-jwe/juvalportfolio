@@ -108,11 +108,12 @@
   const zones = $$(".zone");
   const gaugeFill = $("#gaugeFill"), gaugeMarker = $("#gaugeMarker"), depthValue = $("#depthValue"), depthZone = $("#depthZone");
   const oceanBg = $("#oceanBg"), rays = $("#rays"), glow = $("#surfaceGlow"), whale = $("#whaleWrap");
+  const lumis = $("#lumis");
   const tlLine = $("#tlProgress"), timeline = $(".timeline");
   const MAX_DEPTH = 10935;
   const stops = [
-    [0.00, [10, 90, 128]], [0.12, [8, 66, 104]], [0.28, [6, 42, 80]], [0.45, [4, 34, 63]],
-    [0.62, [3, 27, 52]], [0.80, [2, 18, 38]], [1.00, [2, 11, 24]]
+    [0.00, [4, 52, 112]], [0.12, [3, 40, 94]], [0.28, [3, 30, 74]], [0.45, [2, 23, 58]],
+    [0.62, [2, 17, 45]], [0.80, [1, 12, 33]], [1.00, [1, 7, 20]]
   ];
   const mix = (p) => {
     for (let k = 1; k < stops.length; k++) {
@@ -141,6 +142,7 @@
       rays.style.opacity = light; glow.style.opacity = light;
       whale.style.opacity = 0.15 + 0.85 * (1 - clamp01((p - 0.05) / 0.35));
       Ocean.setDepth(p);
+      if (lumis) lumis.style.opacity = 0.22 + 0.78 * clamp01((p - 0.12) / 0.4);
 
       gaugeFill.style.height = p * 100 + "%";
       gaugeMarker.style.top = p * 100 + "%";
