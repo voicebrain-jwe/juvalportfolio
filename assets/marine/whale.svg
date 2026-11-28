@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220">
+  <!-- Standalone copy of the whale silhouette used inline in index.html -->
+  <defs>
+    <linearGradient id="wb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3a63"/>
+      <stop offset="1" stop-color="#03182f"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wb)" d="M160 104C120 100 90 98 60 96 40 70 20 55 0 52c15 28 30 46 48 58-18 12-33 30-48 58 25-6 45-28 62-44 33-4 63-6 98-4z"/>
+  <path fill="url(#wb)" d="M150 110c50-40 180-55 300-40 70 8 130 25 140 48-5 14-30 24-70 28-90 14-220 14-300-6-30-8-55-18-70-30z"/>
+  <path fill="#03182f" d="M380 145c-20 35-60 60-90 67 30-22 55-47 65-64z"/>
+  <circle cx="535" cy="112" r="3" fill="#00D9FF"/>
+</svg>

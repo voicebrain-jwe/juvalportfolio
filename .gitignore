@@ -1,0 +1,6 @@
+# Original resume and editable source stay out of the public site
+*.docx
+~$*
+resume-source/
+.DS_Store
+Thumbs.db

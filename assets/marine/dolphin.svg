@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80">
+  <!-- Standalone copy of the dolphin silhouette used inline in index.html -->
+  <path fill="#0a4572" d="M20 42c30-14 80-20 120-14 20 2 35 8 56 12-18 4-36 8-56 10-40 6-85 4-110-2z"/>
+  <path fill="#0a4572" d="M95 26c5-14 13-20 23-22-6 8-6 16-2 23z"/>
+  <path fill="#073454" d="M120 50c-5 10-12 16-22 20 10-10 12-16 14-20z"/>
+  <path fill="#0a4572" d="M30 42H18C10 34 6 28 0 24c4 10 8 16 12 21-4 5-8 11-12 21 6-4 10-10 18-18h12z"/>
+</svg>
