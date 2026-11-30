@@ -166,15 +166,15 @@ i[class^="devicon-"] { font-size: 18px; line-height: 1; }
 /* Sea turtles */
 .turtles { position: absolute; inset: 0; transition: opacity .6s linear; }
 .turtle-lane { position: absolute; left: 0; will-change: transform; }
-.turtle { display: block; width: 100%; overflow: visible; }
+.turtle { display: block; width: 100%; height: auto; overflow: visible; }
 .turtle .tt-near { transform-box: fill-box; transform-origin: 100% 0%; animation: ttStroke 3.6s ease-in-out infinite; }
 .turtle .tt-far { transform-box: fill-box; transform-origin: 100% 0%; animation: ttStroke 3.6s ease-in-out infinite; animation-delay: -.25s; }
 .turtle .tt-rear { transform-box: fill-box; transform-origin: 100% 0%; animation: ttRear 3.6s ease-in-out infinite; }
 @keyframes ttStroke { 0%,100% { transform: rotate(-28deg); } 45% { transform: rotate(22deg); } }
 @keyframes ttRear { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
-.lane1 { width: min(340px, 44vw); top: 58vh; animation: ttCross 95s linear infinite; animation-delay: -38s; filter: drop-shadow(0 24px 30px rgba(0, 8, 24, .45)) saturate(.85) brightness(.9); }
-.lane2 { width: min(170px, 26vw); top: 24vh; animation: ttCrossBack 120s linear infinite; animation-delay: -70s; filter: blur(1.6px) saturate(.6) brightness(.7) hue-rotate(-10deg); opacity: .55; }
-.lane3 { width: min(230px, 32vw); top: 78vh; animation: ttCross 110s linear infinite; animation-delay: -95s; filter: blur(.6px) saturate(.75) brightness(.8); opacity: .8; }
+.lane1 { width: min(210px, 34vw); top: 58vh; animation: ttCross 95s linear infinite; animation-delay: -38s; filter: drop-shadow(0 24px 30px rgba(0, 8, 24, .45)) saturate(.85) brightness(.9); }
+.lane2 { width: min(110px, 20vw); top: 24vh; animation: ttCrossBack 120s linear infinite; animation-delay: -70s; filter: blur(1.6px) saturate(.6) brightness(.7) hue-rotate(-10deg); opacity: .55; }
+.lane3 { width: min(150px, 26vw); top: 78vh; animation: ttCross 110s linear infinite; animation-delay: -95s; filter: blur(.6px) saturate(.75) brightness(.8); opacity: .8; }
 .lane2 .turtle { transform: scaleX(-1); }
 .turtle-lane .turtle { animation: ttBob 7s ease-in-out infinite; }
 .lane2 .turtle { animation-name: ttBobFlip; }
@@ -182,7 +182,7 @@ i[class^="devicon-"] { font-size: 18px; line-height: 1; }
 @keyframes ttCrossBack { from { transform: translateX(calc(100vw + 20%)); } to { transform: translateX(-120%); } }
 @keyframes ttBob { 0%,100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -26px; rotate: 2deg; } }
 @keyframes ttBobFlip { 0%,100% { translate: 0 0; rotate: 2deg; } 50% { translate: 0 -18px; rotate: -2deg; } }
-.floor-turtle { position: absolute; width: 150px; bottom: 52%; left: 0; animation: floorTurtle 60s linear infinite; animation-delay: -20s; filter: drop-shadow(0 16px 18px rgba(0,0,0,.5)) saturate(.8) brightness(.85); }
+.floor-turtle { position: absolute; width: 110px; bottom: 52%; left: 0; animation: floorTurtle 60s linear infinite; animation-delay: -20s; filter: drop-shadow(0 16px 18px rgba(0,0,0,.5)) saturate(.8) brightness(.85); }
 @keyframes floorTurtle { from { transform: translateX(-180px); } to { transform: translateX(calc(100vw + 40px)); } }
 .motion-off .turtle-lane, .motion-off .floor-turtle { animation: none !important; }
 .motion-off .lane1 { transform: translateX(62vw); } .motion-off .lane3 { transform: translateX(12vw); } .motion-off .lane2 { transform: translateX(40vw); }
