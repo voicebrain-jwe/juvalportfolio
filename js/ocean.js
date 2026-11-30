@@ -218,8 +218,9 @@
       for (const f of sc.fish) {
         const tx = sc.cx + f.ox + Math.sin(t * 0.0008 + f.j) * 12;
         const ty = sc.cy + f.oy + Math.cos(t * 0.001 + f.j) * 9;
-        f.vx += (tx - f.x) * 0.0025 + (svx - f.vx) * 0.04;
-        f.vy += (ty - f.y) * 0.0025 + (svy - f.vy) * 0.04;
+        const pull = sc.scared ? 0.0006 : 0.0025;
+        f.vx += (tx - f.x) * pull + (svx - f.vx) * 0.04;
+        f.vy += (ty - f.y) * pull + (svy - f.vy) * 0.04;
         f.x += f.vx; f.y += f.vy;
         const sp = Math.hypot(f.vx, f.vy);
         f.ph += 0.08 + sp * (sc.solo ? 0.05 : 0.09);
@@ -290,7 +291,9 @@
     const vis = smooth(0.25, 0.6, depth);
     if (vis <= 0.01) return;
     for (const j of jellies) {
-      j.y -= j.vy * (1 + Math.max(0, Math.sin(t * 0.0022 + j.ph)) * 1.4);
+      const boost = j.boost || 0;
+      j.y -= j.vy * (1 + Math.max(0, Math.sin(t * (0.0022 + boost * 0.002) + j.ph)) * 1.4) * (1 + boost);
+      if (boost) j.boost = boost > 0.05 ? boost * 0.985 : 0;
       j.x += j.drift;
       if (j.y < -j.s * 4) Object.assign(j, newJelly(0, false));
       drawJelly(j, t, vis);
@@ -343,6 +346,43 @@
     for (let i = 0; i < (count || 8); i++) burst.push({ x: x + rand(-20, 20), y: y + rand(-6, 6), r: rand(2, 6), vy: rand(1.2, 2.6), ph: rand(0, 6.28), life: 0.8 });
   };
   Ocean.dash = () => { if (enabled) schools.push(newSchool(0, true)); };
+
+  // ----- click interaction: frighten fish / jellyfish under the pointer -----
+  function findHit(x, y) {
+    const shallow = 1 - smooth(0.55, 0.95, depth);
+    for (const sc of schools) {
+      if (!sc.fast && 0.35 + shallow * 0.65 < 0.45) continue;
+      for (const f of sc.fish) {
+        if (Math.hypot(f.x - x, f.y - y) < sc.len * f.s * 0.9 + 12) return { type: "school", sc };
+      }
+    }
+    if (smooth(0.25, 0.6, depth) > 0.15) {
+      for (const j of jellies) {
+        const jx = j.x + Math.sin(performance.now() * 0.0006 + j.ph) * 14;
+        if (Math.hypot(jx - x, (j.y + j.s * 0.6) - y) < j.s * 1.7) return { type: "jelly", j };
+      }
+    }
+    return null;
+  }
+  Ocean.hitTest = (x, y) => enabled && !!findHit(x, y);
+  Ocean.poke = (x, y) => {
+    if (!enabled) return false;
+    const h = findHit(x, y);
+    if (!h) return false;
+    if (h.type === "school") {
+      const sc = h.sc;
+      if (!sc.scared) { sc.scared = true; sc.speed = Math.max(sc.speed * 4.5, 4.5); }
+      for (const f of sc.fish) {
+        const dx = f.x - x, dy = f.y - y, d = Math.max(20, Math.hypot(dx, dy));
+        f.vx += sc.dir * rand(3, 6) + (dx / d) * rand(1, 3);
+        f.vy += (dy / d) * rand(2, 4);
+      }
+    } else {
+      h.j.boost = 9;
+    }
+    Ocean.burstAt(x, y, 10);
+    return true;
+  };
 
   document.addEventListener("visibilitychange", start);
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });

@@ -188,6 +188,17 @@ i[class^="devicon-"] { font-size: 18px; line-height: 1; }
 .motion-off .lane1 { transform: translateX(62vw); } .motion-off .lane3 { transform: translateX(12vw); } .motion-off .lane2 { transform: translateX(40vw); }
 .motion-off .floor-turtle { transform: translateX(60vw); }
 @media (max-width: 760px) { .lane2 { display: none; } .floor-turtle { width: 100px; } }
+/* Startled creatures swim faster */
+.fleeing .tt-near, .fleeing .tt-far { animation-duration: .7s !important; }
+.fleeing .tt-rear { animation-duration: .7s !important; }
+.fleeing .tail { animation-duration: 1.1s !important; }
+.fleeing .j-bell { animation-duration: .55s !important; }
+.fleeing .j-tent, .fleeing .j-arms { animation-duration: 1.2s !important; }
+.floor-fish.fleeing .fish-tail { animation-duration: .18s !important; }
+.dolphin.fleeing .tail { animation-duration: .35s !important; }
+.fleeing .turtle, .fleeing .whale { animation-play-state: paused; }
+.over-creature, .over-creature body { cursor: pointer; }
+.has-cursor.over-creature, .has-cursor.over-creature body { cursor: none; }
 .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(2, 11, 24, .6) 100%); }
 
 /* Motion off */

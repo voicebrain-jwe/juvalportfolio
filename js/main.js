@@ -231,6 +231,92 @@
   }
 
 
+
+  /* ---------------- Tap a sea creature: it swims away ---------------- */
+  const creatureList = () => {
+    const list = [];
+    $$(".turtle-lane").forEach((el) => list.push({ el, hit: el.querySelector("svg"), dir: el.classList.contains("lane2") ? -1 : 1, group: $("#turtles") }));
+    const ww = $("#whaleWrap"); if (ww) list.push({ el: ww, hit: ww.querySelector(".whale"), dir: 1, group: ww });
+    $$(".lumi").forEach((el) => list.push({ el, hit: el, dir: 0, group: $("#lumis"), shrink: 0.3 }));
+    const ft = $(".floor-turtle"); if (ft) list.push({ el: ft, hit: ft, dir: 1 });
+    $$(".floor-fish").forEach((el) => list.push({ el, hit: el, dir: 1, pad: 14 }));
+    if (pod && pod.classList.contains("swim")) $$(".dolphin", pod).forEach((el) => list.push({ el, hit: el, dir: 1 }));
+    return list;
+  };
+  const isUI = (t) => t.closest && t.closest("a, button, input, textarea, select, label, dialog, .nav, .depth-gauge, [data-modal]");
+  function creatureAt(x, y) {
+    const list = creatureList();
+    for (let i = list.length - 1; i >= 0; i--) {
+      const c = list[i];
+      if (c.el.dataset.fleeing) continue;
+      if (c.group && parseFloat(getComputedStyle(c.group).opacity) < 0.2) continue;
+      if (parseFloat(getComputedStyle(c.el).opacity) < 0.15) continue;
+      const r = c.hit.getBoundingClientRect();
+      if (!r.width) continue;
+      const sx = r.width * (c.shrink || 0.12), sy = r.height * (c.shrink || 0.12), pad = c.pad || 0;
+      if (x > r.left + sx - pad && x < r.right - sx + pad && y > r.top + sy - pad && y < r.bottom - sy + pad) return c;
+    }
+    return null;
+  }
+  function flee(c, x, y) {
+    const el = c.el;
+    el.dataset.fleeing = "1";
+    const cs = getComputedStyle(el);
+    const start = cs.transform === "none" ? "" : cs.transform;
+    const op = cs.opacity;
+    const r = el.getBoundingClientRect();
+    let dx, dy, dur;
+    if (c.dir === 0) { dx = (Math.random() - 0.5) * 120; dy = -(r.bottom + 120); dur = 2600; }
+    else {
+      dx = c.dir > 0 ? window.innerWidth - r.left + 120 : -(r.right + 120);
+      dy = -(40 + Math.random() * 90);
+      dur = 1500 + Math.min(1400, Math.abs(dx) * 0.9);
+    }
+    el.style.animation = "none";
+    el.style.transform = start || "none";
+    el.classList.add("fleeing");
+    const anim = el.animate([
+      { transform: (start || "") + " translate(0px, 0px)", opacity: op },
+      { transform: (start || "") + ` translate(${dx * 0.08}px, ${dy * 0.25}px)`, opacity: op, offset: 0.12 },
+      { transform: (start || "") + ` translate(${dx * 0.8}px, ${dy * 0.85}px)`, opacity: op, offset: 0.85 },
+      { transform: (start || "") + ` translate(${dx}px, ${dy}px)`, opacity: 0 }
+    ], { duration: dur, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+    Ocean.burstAt(x, y, 12);
+    bubbleBurst(x, y, 10);
+    anim.onfinish = () => {
+      setTimeout(() => {
+        anim.cancel();
+        el.classList.remove("fleeing");
+        el.style.transform = "";
+        el.style.animation = "";
+        void el.offsetWidth;
+        el.style.animationDelay = "0s"; // re-enter from the edge (or drift back in, for jellyfish)
+        el.animate([{ opacity: 0 }, { opacity: op }], { duration: 1800, easing: "ease-out" });
+        delete el.dataset.fleeing;
+      }, 5000 + Math.random() * 6000);
+    };
+  }
+  document.addEventListener("click", (e) => {
+    if (!motionOn || isUI(e.target)) return;
+    if (String(window.getSelection && window.getSelection()) !== "") return;
+    const c = creatureAt(e.clientX, e.clientY);
+    if (c) flee(c, e.clientX, e.clientY);
+    else if (Ocean.poke) Ocean.poke(e.clientX, e.clientY);
+  });
+  // pointer cursor when hovering a creature (desktop)
+  if (finePointer) {
+    let hoverQueued = false, hx = 0, hy = 0, hTarget = null;
+    document.addEventListener("pointermove", (e) => {
+      hx = e.clientX; hy = e.clientY; hTarget = e.target;
+      if (hoverQueued) return; hoverQueued = true;
+      requestAnimationFrame(() => {
+        hoverQueued = false;
+        const over = motionOn && !isUI(hTarget) && (!!creatureAt(hx, hy) || (Ocean.hitTest && Ocean.hitTest(hx, hy)));
+        root.classList.toggle("over-creature", over);
+      });
+    }, { passive: true });
+  }
+
   /* ---------------- Ripple + bubble bursts on click ---------------- */
   function ripple(e, el) {
     const r = el.getBoundingClientRect();
@@ -280,7 +366,7 @@
     let mx = -100, my = -100, rx = -100, ry = -100;
     window.addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px, ${my}px)`; }, { passive: true });
     (function loop() { rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18; ring.style.transform = `translate(${rx}px, ${ry}px)`; requestAnimationFrame(loop); })();
-    document.addEventListener("pointerover", (e) => { ring.classList.toggle("hover", !!e.target.closest("a, button, .project, .skill-card, .tech li")); });
+    document.addEventListener("pointerover", (e) => { ring.classList.toggle("hover", !!e.target.closest("a, button, .project, .skill-card, .tech li") || root.classList.contains("over-creature")); });
     document.addEventListener("pointerleave", () => { mx = my = -100; });
   }
 
