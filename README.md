@@ -22,6 +22,7 @@ js/ocean.js         canvas marine environment
 assets/images/      profile photo, VoiceBrain logo and screenshots, OG image
 assets/marine/      favicon, whale and dolphin SVGs
 assets/documents/   Louis_Juval_Tabernero_Resume.pdf (public resume)
+assets/video/       real sea turtle footage (MP4 + poster images)
 .nojekyll
 ```
 `resume-source/` (the editable DOCX) and the original `.docx` resume are listed in `.gitignore`, so they never get published.
@@ -55,3 +56,10 @@ Import the repository and deploy with no build command. Set the output directory
 - **Resume:** regenerate the PDF from `resume-source/Louis_Juval_Tabernero_Resume_Improved.docx` (File → Save As → PDF) and replace `assets/documents/Louis_Juval_Tabernero_Resume.pdf`.
 - **Certificate previews:** put an image in `assets/images/certificates/` and set it on the matching item in `index.html`, for example `data-cert-img="assets/images/certificates/java-nc3.webp"`. A **Preview** button appears automatically.
 - **LinkedIn:** add another `<a class="social">` link in the Contact section.
+
+## Credits
+Sea turtle footage by **Kora27** via Wikimedia Commons, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
+- [Green sea turtle (Chelonia mydas), DSCF1118](https://commons.wikimedia.org/wiki/File:Gr%C3%BCne_Schildkr%C3%B6te._Chel%C3%B3nia_m%C3%BDdas._%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D1%85%D0%B0._DSCF1118.webm), used in the hero
+- [Hawksbill sea turtle (Eretmochelys imbricata), DSCF2364](https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D1%85%D0%B0._Meeresschildkr%C3%B6te_(Eretmochelys_imbricata)_DSCF2364.webm), used in the "Built for Depth" interlude
+
+The clips were trimmed, slowed, and color graded. The edited files in `assets/video/` are shared under the same CC BY-SA 4.0 license.

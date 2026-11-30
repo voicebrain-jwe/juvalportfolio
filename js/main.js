@@ -32,6 +32,7 @@
     if (!motionOn) $$(".reveal").forEach((el) => el.classList.add("in"));
     if (hasGSAP) ScrollTrigger.getAll().forEach((st) => (motionOn ? st.enable() : st.disable()));
     setupCursor();
+    if (typeof syncVideos === "function") syncVideos();
   }
   motionBtn.addEventListener("click", () => {
     motionOn = !motionOn;
@@ -225,8 +226,33 @@
     }
     gsap.to(".spotlight", { opacity: 1, ease: "none", scrollTrigger: { trigger: "#voicebrain", start: "top 80%", end: "top 20%", scrub: true } });
     gsap.set(".spotlight", { opacity: 0.2 });
+    gsap.fromTo(".cine-video", { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".cine", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.fromTo(".cine-copy", { y: 60 }, { y: -40, ease: "none", scrollTrigger: { trigger: ".cine", start: "top bottom", end: "bottom top", scrub: true } });
     gsap.to(".hero-text", { y: -80, opacity: 0.2, ease: "none", scrollTrigger: { trigger: "#home", start: "top top", end: "bottom top", scrub: true } });
   }
+
+
+  /* ---------------- Real footage: play only when visible & motion is on ---------------- */
+  const videos = $$("video[data-auto]");
+  const visibleVideos = new Set();
+  function syncVideos() {
+    videos.forEach((v) => {
+      if (motionOn && visibleVideos.has(v)) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else v.pause();
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const vObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) visibleVideos.add(e.target); else visibleVideos.delete(e.target); });
+      syncVideos();
+    }, { threshold: 0.1 });
+    videos.forEach((v) => vObs.observe(v));
+    const cine = $(".cine");
+    if (cine) new IntersectionObserver((es) => es.forEach((e) => cine.classList.toggle("in", e.isIntersecting)), { threshold: 0.3 }).observe(cine);
+  } else {
+    videos.forEach((v) => visibleVideos.add(v));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) videos.forEach((v) => v.pause()); else syncVideos(); });
 
   /* ---------------- Ripple + bubble bursts on click ---------------- */
   function ripple(e, el) {
