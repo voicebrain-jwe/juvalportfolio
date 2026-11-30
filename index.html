@@ -84,6 +84,80 @@
         <path stroke-width="6" d="M112 96c14 40-12 70 6 110s-10 50 2 80"/>
         <path stroke-width="2" stroke="rgba(255,255,255,.7)" d="M100 98c-6 50 8 90-2 150"/>
       </g>
+      <!-- Sea turtle (side view, facing right) -->
+      <linearGradient id="ttShell" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6f7656"/>
+        <stop offset=".5" stop-color="#4b5440"/>
+        <stop offset="1" stop-color="#232a22"/>
+      </linearGradient>
+      <radialGradient id="ttShellLight" cx="45%" cy="10%" r="70%">
+        <stop offset="0" stop-color="rgba(210,235,255,.35)"/>
+        <stop offset="1" stop-color="rgba(210,235,255,0)"/>
+      </radialGradient>
+      <linearGradient id="ttSkin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#66705a"/>
+        <stop offset="1" stop-color="#2f372d"/>
+      </linearGradient>
+      <linearGradient id="ttSkinDark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a4234"/>
+        <stop offset="1" stop-color="#1c221c"/>
+      </linearGradient>
+      <linearGradient id="ttBelly" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9b9c80"/>
+        <stop offset="1" stop-color="#5d604e"/>
+      </linearGradient>
+      <pattern id="ttScales" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+        <path d="M0 5 3 0h6l3 5-3 5H3z" fill="none" stroke="rgba(215,220,190,.18)" stroke-width=".8"/>
+      </pattern>
+      <clipPath id="ttShellClip"><path d="M66 88c2-30 44-60 106-62 46-1 70 22 72 60-52 12-124 12-178 2z"/></clipPath>
+      <g id="tt-flipper-far">
+        <path fill="url(#ttSkinDark)" d="M206 86c-6 20-28 40-62 54-14 5-28 8-38 7-4-1-4-3 0-5 14-6 30-16 44-28 14-12 26-22 32-30 6-3 14-4 24 2z"/>
+        <path fill="url(#ttScales)" opacity=".5" d="M206 86c-6 20-28 40-62 54-14 5-28 8-38 7-4-1-4-3 0-5 14-6 30-16 44-28 14-12 26-22 32-30 6-3 14-4 24 2z"/>
+      </g>
+      <g id="tt-rear">
+        <path fill="url(#ttSkin)" d="M88 88c-6 10-18 18-34 22-8 2-13 1-12-2 1-2 6-4 12-7 10-5 18-11 24-18 4-2 8-1 10 5z"/>
+        <path fill="url(#ttScales)" d="M88 88c-6 10-18 18-34 22-8 2-13 1-12-2 1-2 6-4 12-7 10-5 18-11 24-18 4-2 8-1 10 5z"/>
+      </g>
+      <g id="tt-body">
+        <path fill="url(#ttSkinDark)" d="M70 86c-8 0-16 3-22 7 7 1 15 0 22-3z"/>
+        <!-- head -->
+        <path fill="url(#ttSkin)" d="M222 72c8-9 24-14 40-12 16 2 28 10 31 20 2 8-3 14-14 16-16 3-34 2-46-3-8-3-12-10-11-21z"/>
+        <path fill="url(#ttScales)" d="M222 72c8-9 24-14 40-12 16 2 28 10 31 20 2 8-3 14-14 16-16 3-34 2-46-3-8-3-12-10-11-21z"/>
+        <g fill="rgba(215,220,190,.16)" stroke="rgba(25,30,22,.55)" stroke-width="1" stroke-linejoin="round">
+          <path d="M252 62l12-1 8 6-6 7-12-1z"/><path d="M272 67l10 4 2 7-10 1-4-6z"/><path d="M240 64l12-2 2 11-12 2z"/>
+          <path d="M256 74l10 1 4 8-10 2-6-6z"/>
+        </g>
+        <path fill="none" stroke="#1d221a" stroke-width="1.6" stroke-linecap="round" d="M284 89c4-1 7-3 9-6"/>
+        <path fill="rgba(20,24,18,.5)" d="M262 77c3-3 8-3 10 0-3 2-7 2-10 0z"/>
+        <circle cx="267" cy="79" r="2.6" fill="#120f0a"/>
+        <circle cx="267.8" cy="78.2" r=".7" fill="rgba(230,240,255,.7)"/>
+        <!-- plastron -->
+        <path fill="url(#ttBelly)" d="M70 88c42 12 122 14 172 0-8 9-28 15-64 17-46 2-86-3-108-17z"/>
+        <!-- carapace -->
+        <path fill="url(#ttShell)" d="M66 88c2-30 44-60 106-62 46-1 70 22 72 60-52 12-124 12-178 2z"/>
+        <g clip-path="url(#ttShellClip)">
+          <g fill="none" stroke="rgba(150,120,70,.18)" stroke-width="2.6" stroke-linecap="round">
+            <path d="M140 46l-10 24M140 46l14 18M140 46l-22 6M196 44l-8 22M196 44l14 16M196 44l-18 2M104 64l-6 18M104 64l12 16M232 66l-10 16"/>
+          </g>
+          <g fill="none" stroke="rgba(18,22,16,.6)" stroke-width="1.7" stroke-linejoin="round">
+            <path d="M100 52l22 14 32-4 30 4 28-6 18 12"/>
+            <path d="M122 66l-4 24M154 62l2 28M184 66l4 24M212 60l8 28"/>
+            <path d="M100 52c-12 8-24 20-32 34M122 66c-20 4-36 10-52 20M154 62c-2-12 0-24 4-32M184 66c6-12 12-22 20-30M212 60c6-6 10-14 12-22"/>
+          </g>
+          <path fill="url(#ttShellLight)" d="M66 88c2-30 44-60 106-62 46-1 70 22 72 60-52 12-124 12-178 2z"/>
+        </g>
+        <!-- marginal scutes along the rim -->
+        <g stroke="rgba(18,22,16,.55)" stroke-width="1.3">
+          <path d="M84 84v6M100 85v7M116 86v7M132 87v7M148 87v7M164 87v7M180 87v7M196 87v7M212 86v6M228 85v5"/>
+        </g>
+        <path fill="none" stroke="rgba(200,205,170,.35)" stroke-width="1.6" d="M68 87c52 10 124 10 176 0"/>
+      </g>
+      <g id="tt-flipper">
+        <path fill="url(#ttSkin)" d="M218 84c-4 22-26 46-64 62-16 6-34 9-46 8-5-1-5-4 0-6 16-6 34-18 50-32 16-14 28-26 36-36 6-4 16-6 24 4z"/>
+        <path fill="url(#ttScales)" d="M218 84c-4 22-26 46-64 62-16 6-34 9-46 8-5-1-5-4 0-6 16-6 34-18 50-32 16-14 28-26 36-36 6-4 16-6 24 4z"/>
+        <path fill="none" stroke="rgba(220,225,195,.4)" stroke-width="1.4" stroke-linecap="round" d="M214 88c-8 18-30 38-62 54-12 5-26 9-38 10"/>
+        <path fill="rgba(215,220,190,.25)" d="M124 148c-6 2-10 3-12 2 3-2 7-3 12-2z"/>
+      </g>
       <g id="whale-body">
         <path fill="url(#whaleGrad)" d="M150 110c50-40 180-55 300-40 70 8 130 25 140 48-5 14-30 24-70 28-90 14-220 14-300-6-30-8-55-18-70-30z"/>
         <path fill="none" stroke="rgba(0,217,255,.18)" stroke-width="1.5" d="M170 100c60-34 170-44 280-32 60 7 115 22 135 42"/>
@@ -131,6 +205,11 @@
         <svg class="lumi l3" viewBox="0 -20 200 400"><use href="#jl-halo"/><use href="#jl-tent" class="j-tent"/><use href="#jl-arms" class="j-arms"/><use href="#jl-bell" class="j-bell"/></svg>
         <svg class="lumi l4" viewBox="0 -20 200 400"><use href="#jl-halo"/><use href="#jl-tent" class="j-tent"/><use href="#jl-arms" class="j-arms"/><use href="#jl-bell" class="j-bell"/></svg>
         <svg class="lumi l5" viewBox="0 -20 200 400"><use href="#jl-halo"/><use href="#jl-tent" class="j-tent"/><use href="#jl-arms" class="j-arms"/><use href="#jl-bell" class="j-bell"/></svg>
+      </div>
+      <div class="turtles" id="turtles">
+        <div class="turtle-lane lane1"><svg class="turtle t-big" viewBox="30 18 272 145"><use href="#tt-flipper-far" class="tt-far"/><use href="#tt-rear" class="tt-rear"/><use href="#tt-body"/><use href="#tt-flipper" class="tt-near"/></svg></div>
+        <div class="turtle-lane lane2"><svg class="turtle t-far" viewBox="30 18 272 145"><use href="#tt-flipper-far" class="tt-far"/><use href="#tt-rear" class="tt-rear"/><use href="#tt-body"/><use href="#tt-flipper" class="tt-near"/></svg></div>
+        <div class="turtle-lane lane3"><svg class="turtle t-mid" viewBox="30 18 272 145"><use href="#tt-flipper-far" class="tt-far"/><use href="#tt-rear" class="tt-rear"/><use href="#tt-body"/><use href="#tt-flipper" class="tt-near"/></svg></div>
       </div>
       <div class="whale-wrap" id="whaleWrap">
         <svg class="whale" viewBox="0 0 600 220"><use href="#whale-body"/><use href="#whale-tail" class="tail"/></svg>
@@ -182,12 +261,6 @@
   <main id="main">
     <!-- ============ 01 SURFACE / HOME ============ -->
     <section id="home" class="hero zone" data-zone="Ocean Surface" data-depth="0">
-      <div class="hero-media" aria-hidden="true">
-        <video class="hero-video" data-auto autoplay muted loop playsinline preload="auto" poster="assets/video/turtle-surface.jpg">
-          <source src="assets/video/turtle-surface.mp4" type="video/mp4" />
-        </video>
-        <div class="media-grade"></div>
-      </div>
       <div class="container hero-inner">
         <div class="hero-text">
           <p class="eyebrow hero-anim"><span class="dot"></span>IT Student · OJT Applicant · Philippines</p>
@@ -271,20 +344,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- ============ CINEMATIC INTERLUDE: SEA TURTLE ============ -->
-    <section class="cine" id="descent" aria-label="Cinematic interlude: a hawksbill sea turtle gliding over a coral reef">
-      <video class="cine-video" data-auto muted loop playsinline preload="none" poster="assets/video/turtle-reef.jpg" aria-hidden="true">
-        <source src="assets/video/turtle-reef.mp4" type="video/mp4" />
-      </video>
-      <div class="media-grade" aria-hidden="true"></div>
-      <div class="container cine-copy">
-        <p class="section-tag reveal">Descending · Hawksbill Sea Turtle</p>
-        <h2 class="cine-title reveal refract">Built for<br /><span class="grad">Depth.</span></h2>
-        <p class="lead reveal">From the sunlight zone to the deep: web apps, networks, and hardware that help people see the world around them.</p>
-      </div>
-      <a class="cine-credit" href="https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D1%85%D0%B0._Meeresschildkr%C3%B6te_(Eretmochelys_imbricata)_DSCF2364.webm" target="_blank" rel="noopener">Footage: Kora27 · CC BY-SA 4.0</a>
     </section>
 
     <!-- ============ 03 TWILIGHT ZONE / SKILLS ============ -->
@@ -559,6 +618,7 @@
 
       <!-- Ocean floor scenery -->
       <div class="seafloor" aria-hidden="true">
+        <div class="floor-turtle"><svg class="turtle t-floor" viewBox="30 18 272 145"><use href="#tt-flipper-far" class="tt-far"/><use href="#tt-rear" class="tt-rear"/><use href="#tt-body"/><use href="#tt-flipper" class="tt-near"/></svg></div>
         <svg class="floor-fish" viewBox="0 0 34 20"><use href="#fish"/></svg>
         <svg class="floor-fish f2" viewBox="0 0 34 20"><use href="#fish"/></svg>
         <svg class="floor-fish f3" viewBox="0 0 34 20"><use href="#fish"/></svg>
@@ -601,7 +661,6 @@
 
   <footer class="footer">
     <p>© <span id="year">2026</span> Louis Juval Ergina Tabernero · Designed &amp; built from the deep end.</p>
-    <p class="credits">Sea turtle footage by Kora27 via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Gr%C3%BCne_Schildkr%C3%B6te._Chel%C3%B3nia_m%C3%BDdas._%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D1%85%D0%B0._DSCF1118.webm" target="_blank" rel="noopener">green turtle</a>, <a href="https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D1%85%D0%B0._Meeresschildkr%C3%B6te_(Eretmochelys_imbricata)_DSCF2364.webm" target="_blank" rel="noopener">hawksbill</a>), licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Clips trimmed, slowed, and color graded; edits shared under the same license.</p>
   </footer>
 
   <!-- ============ MODAL ============ -->
